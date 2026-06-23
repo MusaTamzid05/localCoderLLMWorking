@@ -40,7 +40,7 @@ func (r *Repl)Start() {
         ClassifierPrompt: classifyPrompt,
     }
 
-    classifyLLM := llm.NewChat(context)
+    classifyLLM := llm.NewClassifier(context)
 
 
 

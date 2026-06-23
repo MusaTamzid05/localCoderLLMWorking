@@ -126,9 +126,52 @@ func (c *Chat) Run(messageString string) Command {
 
 
     return command
+}
+
+func MakeChatRequest(modelName string, messages []Message) ChatResponse  {
+    reqData := NewChatRequest(
+        modelName,
+        messages,
+        false,
+    )
+    jsonData, err := json.Marshal(reqData)
+
+    if err != nil {
+        fmt.Println("Error converting request data for llm chat")
+        panic(err)
+    }
+
+    resp, err := http.Post(
+        "http://localhost:11434/api/chat",
+        "application/json",
+        bytes.NewBuffer(jsonData),
+    )
+
+    if err != nil {
+        fmt.Println("Error making post request in llm chat")
+        panic(err)
+    }
+
+    defer resp.Body.Close()
+
+    body, err := io.ReadAll(resp.Body)
 
 
+    if err != nil {
+        fmt.Println("Error reading the body response llm")
+        panic(err)
+    }
 
+
+    var chatResponse ChatResponse
+    err = json.Unmarshal(body, &chatResponse)
+
+    if err != nil {
+        fmt.Println("Error converting the body response llm")
+        panic(err)
+    }
+
+    return chatResponse
 
 }
 
