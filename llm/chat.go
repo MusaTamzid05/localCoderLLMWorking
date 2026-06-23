@@ -20,8 +20,8 @@ func (m Message) Show() {
 }
 
 type Chat struct {
-    modelName string
     messages []Message
+    context LLMContext
 }
 
 
@@ -52,14 +52,14 @@ type Command struct {
     Type string `json:"type"`
     Path string `json:"path"`
 }
-func NewChat(modelName, initialPrompt string) *Chat {
+func NewChat(context LLMContext) *Chat {
     messages := []Message{}
     messages = append(messages, Message {
         Role: "system",
-        Content: initialPrompt,
+        Content: context.ClassifierPrompt,
     })
 
-    return &Chat{modelName: modelName, messages: messages}
+    return &Chat{context: context, messages: messages}
 }
 
 
@@ -71,7 +71,7 @@ func (c *Chat) Run(messageString string) Command {
 
     c.messages = append(c.messages, message)
     reqData := NewChatRequest(
-        c.modelName,
+        c.context.ClassifierModelName,
         c.messages,
         false,
     )

@@ -34,7 +34,13 @@ func (r *Repl)Start() {
         }
 
     `;
-    classifyLLM := llm.NewChat("qwen2.5-coder:7b", classifyPrompt)
+
+    context := llm.LLMContext{
+        ClassifierModelName: "qwen2.5-coder:7b",
+        ClassifierPrompt: classifyPrompt,
+    }
+
+    classifyLLM := llm.NewChat(context)
 
 
 
