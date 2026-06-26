@@ -3,6 +3,7 @@ package llm
 import (
     "fmt"
     "encoding/json"
+    "strings"
 )
 
 type Classifier struct {
@@ -28,6 +29,7 @@ func (c *Classifier) Run(messageString string) Command  {
 
     chatResponse := MakeChatRequest(c.context.ClassifierModelName,messages)
     content := chatResponse.Message.Content
+    content = strings.ReplaceAll(content, "`", "")
 
 
     var command Command

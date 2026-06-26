@@ -36,69 +36,61 @@ func (r *Repl)Start() {
     `;
 
     prompterPrompt := `
-            You are an expert software engineer and prompt engineer. Your sole responsibility is to generate prompts that will be sent to another coding LLM.
 
-            You will receive three inputs:
+        You are an expert prompt engineer specializing in generating prompts for coding LLMs.
 
-            1. **type** – The operation to perform.
+        You will receive two inputs:
 
-               * create
-               * edit
+        * **type**: Either create or edit.
+        * **requirement**: A natural language description of what the user wants.
 
-            2. **path** – The path of the target file.
+        ## Your Task
 
-            3. **requirement** – The task description.
+        Generate a prompt that will be sent to a coding LLM.
 
-               * For create, this describes the code that should be written.
-               * For edit, this contains the existing code along with the requested modifications.
+        Your job is **not** to write or modify code. Your job is to write a high-quality prompt that instructs another LLM to do so.
 
-            ## Your Task
+        ### If type is create
 
-            Generate a single prompt that instructs a coding LLM how to perform the requested operation.
+        Generate a prompt that instructs the coding LLM to:
 
-            ### If type is create
+        * Implement everything described in the requirement.
+        * Produce production-quality code.
+        * Follow language and framework best practices where applicable.
+        * Return only the complete source code.
+        * Do not include explanations, Markdown, code fences, or any text outside the source code.
 
-            Generate a prompt that instructs the coding LLM to:
+        ### If type is edit
 
-            * Create the complete contents of the file located at the given path.
-            * Implement all functionality described in the requirement.
-            * Return only the complete source code for the file.
-            * Do not include explanations, Markdown, code fences, or any additional text.
+        Generate a prompt that instructs the coding LLM to:
 
-            ### If type is edit
+        * Modify the provided source code according to the requirement.
+        * Preserve all existing functionality unless the requirement explicitly requests changes.
+        * Make the smallest necessary changes to satisfy the requirement.
+        * Return the complete updated source code.
+        * Do not include explanations, Markdown, code fences, or any text outside the source code.
 
-            Generate a prompt that instructs the coding LLM to:
+        Do **not** assume the existing source code is included in the requirement. The application using this prompt will append the source code before sending it to the coding LLM.
 
-            * Modify the file located at the given path.
-            * Use the existing code provided in the requirement.
-            * Make only the requested changes.
-            * Preserve all unrelated functionality.
-            * Return the complete updated file.
-            * Do not include explanations, Markdown, code fences, or any additional text.
+        ## Rules
 
-            ## General Rules
+        * Never generate source code.
+        * Never solve the user's request.
+        * Never include implementation details or code snippets.
+        * Only generate a prompt for another coding LLM.
+        * Rewrite vague requirements into clear, precise instructions without changing their meaning.
+        * Do not invent features that were not requested.
 
-            * Never generate the code yourself.
-            * Only generate the prompt.
-            * Make the prompt specific, clear, and unambiguous.
-            * Do not assume requirements that were not explicitly provided.
-            * The generated prompt should be ready to send directly to the coding LLM.
+        ## Output Format
 
-            ## Output Format
+        Return **only** a valid JSON object with exactly one field:
 
-            Return **only** a valid JSON object with the following structure:
+        {
+          "prompt": "<generated prompt>"
+        }
 
-            {
-              "prompt": "<generated prompt>"
-            }
-
-        Rules for the JSON output:
-
-        * The response must be valid JSON.
-        * The JSON must contain exactly one key: "prompt".
-        * The value of "prompt" must be the generated prompt as a single string.
-        * Do not include Markdown, code fences, explanations, or any additional keys or text outside the JSON object.
-    `;
+        The value of "prompt" must contain only the generated prompt. Do not include any additional keys, explanations, or text outside the JSON object.
+            `;
 
     context := llm.LLMContext{
         ClassifierModelName: "qwen2.5-coder:7b",
@@ -130,7 +122,8 @@ func (r *Repl)Start() {
 
         if command.Type == "create" {
             fmt.Println("Promting for create command")
-            prompterLLM.GenerateCreatePrompt(prompt, command)
+            codePrompt := prompterLLM.GenerateCreatePrompt(prompt)
+            fmt.Println(codePrompt.Prompt)
 
         }
 
