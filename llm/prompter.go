@@ -3,7 +3,6 @@ package llm
 import (
     "fmt"
     "encoding/json"
-    "strings"
 )
 
 
@@ -38,10 +37,16 @@ func (p *Prompter) GenerateCreatePrompt(description string) CodePrompt  {
 
     chatResponse := MakeChatRequest(p.context.PrompterModelName,messages)
     content := chatResponse.Message.Content
-    content = strings.ReplaceAll(content, "`", "")
+
+    contentClearer := NewContentClearer()
+    content = contentClearer.Clean(content)
+
+    fmt.Println("prompter " + content)
+
 
     var codePrompt CodePrompt
     err := json.Unmarshal([]byte(content), &codePrompt)
+
 
     if err != nil {
         fmt.Println("Error converting the codePrompt")

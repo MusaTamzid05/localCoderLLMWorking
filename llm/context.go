@@ -8,5 +8,9 @@ type LLMContext struct {
     PrompterModelName string
     PrompterPrompt string
 
+
+    CoderModelName string
+    CoderPrompt string
+
 }
 
