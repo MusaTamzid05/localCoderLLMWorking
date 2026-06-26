@@ -27,8 +27,6 @@ func (c *Classifier) Run(messageString string) Command  {
     })
 
     chatResponse := MakeChatRequest(c.context.ClassifierModelName,messages)
-
-
     content := chatResponse.Message.Content
 
 
@@ -39,7 +37,6 @@ func (c *Classifier) Run(messageString string) Command  {
         fmt.Println("Error converting the command")
         panic(err)
     }
-
 
     return command
 
